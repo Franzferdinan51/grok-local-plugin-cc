@@ -1,8 +1,8 @@
 {
-  "name": "grok-build",
-  "version": "0.2.1",
-  "description": "Grok Build ↔ Claude Code bridge for review, critique, and delegation.",
+  "name": "grok-local",
+  "version": "0.3.0",
+  "description": "Grok Local ↔ Claude Code bridge for review, critique, and delegation. Fork of xAI's grok-build plugin, repointed at the local-first grok-local CLI.",
   "author": {
-    "name": "xAI"
+    "name": "xAI (original); Franzferdinan51 (fork)"
   }
 }

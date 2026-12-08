@@ -25,7 +25,7 @@ test("command set is complete and does not expose continue", () => {
   ]);
 });
 
-test("plugin surfaces use /grok-build names and grok binary, not codex", () => {
+test("plugin surfaces use /grok-local names and grok-local binary, not codex", () => {
   const files = [
     "commands/check.md",
     "commands/review.md",
@@ -54,7 +54,7 @@ test("plugin surfaces use /grok-build names and grok binary, not codex", () => {
   assert.doesNotMatch(bridge, /enable-review-gate|stopReviewGate|stop-review-gate/);
 
   const review = read("commands/review.md");
-  assert.match(review, /\/grok-build:review/);
+  assert.match(review, /\/grok-local:review/);
   assert.match(review, /grok-bridge\.mjs" review/);
   assert.match(review, /AskUserQuestion/);
   assert.match(review, /run_in_background:\s*true/);
@@ -70,16 +70,16 @@ test("plugin surfaces use /grok-build names and grok binary, not codex", () => {
   assert.match(review, /--effort <low\|medium\|high>/);
 
   const critique = read("commands/critique.md");
-  assert.match(critique, /\/grok-build:critique/);
+  assert.match(critique, /\/grok-local:critique/);
   assert.match(critique, /critique --background/);
-  assert.match(critique, /uses the same review target selection as `\/grok-build:review`/i);
+  assert.match(critique, /uses the same review target selection as `\/grok-local:review`/i);
   assert.match(critique, /can still take extra focus text after the flags/i);
   assert.match(critique, /--model <model>/);
   assert.match(critique, /--effort <low\|medium\|high>/);
 
   const delegate = read("commands/delegate.md");
-  assert.match(delegate, /subagent_type: "grok-build:grok-delegate"/);
-  assert.match(delegate, /do not call `Skill\(grok-build:grok-delegate\)`/i);
+  assert.match(delegate, /subagent_type: "grok-local:grok-delegate"/);
+  assert.match(delegate, /do not call `Skill\(grok-local:grok-delegate\)`/i);
   assert.doesNotMatch(delegate, /^context:\s*fork\b/m);
   assert.match(delegate, /run-resume-candidate --json/);
   assert.match(delegate, /Continue current Grok thread/);
@@ -106,15 +106,15 @@ test("plugin surfaces use /grok-build names and grok binary, not codex", () => {
   assert.doesNotMatch(check, /enable-review-gate|disable-review-gate/);
 
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
-  assert.match(readme, /### `\/grok-build:check`/);
-  assert.match(readme, /### `\/grok-build:review`/);
-  assert.match(readme, /### `\/grok-build:critique`/);
-  assert.match(readme, /### `\/grok-build:delegate`/);
-  assert.match(readme, /### `\/grok-build:import`/);
-  assert.match(readme, /### `\/grok-build:runs`/);
-  assert.match(readme, /### `\/grok-build:show`/);
-  assert.match(readme, /### `\/grok-build:stop`/);
-  assert.match(readme, /plugin install grok-build@xai-grok-build/);
+  assert.match(readme, /### `\/grok-local:check`/);
+  assert.match(readme, /### `\/grok-local:review`/);
+  assert.match(readme, /### `\/grok-local:critique`/);
+  assert.match(readme, /### `\/grok-local:delegate`/);
+  assert.match(readme, /### `\/grok-local:import`/);
+  assert.match(readme, /### `\/grok-local:runs`/);
+  assert.match(readme, /### `\/grok-local:show`/);
+  assert.match(readme, /### `\/grok-local:stop`/);
+  assert.match(readme, /plugin install grok-local@grok-local/);
   assert.doesNotMatch(readme, /\bcodex\b/i);
   assert.doesNotMatch(readme, /review-gate|enable-review-gate/i);
 });

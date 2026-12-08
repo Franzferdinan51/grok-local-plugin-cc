@@ -1,11 +1,11 @@
 ---
-description: Run a Grok Build code review against local git state
+description: Run a Grok Local code review against local git state
 argument-hint: '[--wait|--background] [--base <ref>] [--scope auto|working-tree|branch] [--model <model>] [--effort <low|medium|high>]'
 disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Bash(node:*), Bash(git:*), AskUserQuestion
 ---
 
-Run a Grok Build review through the plugin bridge (read-only plan mode).
+Run a Grok Local review through the plugin bridge (read-only plan mode).
 
 Raw slash-command arguments:
 `$ARGUMENTS`
@@ -38,8 +38,8 @@ Argument handling:
 - `--model` and `--effort` are runtime-selection flags. Preserve them for the bridge call; do not treat them as review focus text.
 - Leave `--model` and `--effort` unset unless the user explicitly asks for them. Accepted effort values: `low`, `medium`, `high`.
 - The bridge script parses `--wait` and `--background`. Bridge `--background` owns the long-running process group (detached `run-worker` + grok agent). Claude Code's `Bash(..., run_in_background: true)` is only for the short enqueue call, not the long review process.
-- `/grok-build:review` does not support staged-only review, unstaged-only review, or extra focus text.
-- If the user needs a tougher design challenge pass, they should use `/grok-build:critique`.
+- `/grok-local:review` does not support staged-only review, unstaged-only review, or extra focus text.
+- If the user needs a tougher design challenge pass, they should use `/grok-local:critique`.
 
 Foreground flow:
 - Run:
@@ -56,9 +56,9 @@ Background flow:
 ```typescript
 Bash({
   command: `node "${CLAUDE_PLUGIN_ROOT}/scripts/grok-bridge.mjs" review --background "$ARGUMENTS"`,
-  description: "Grok Build review",
+  description: "Grok Local review",
   run_in_background: true
 })
 ```
 - Do not call `BashOutput` or wait for completion in this turn.
-- After launching the command, tell the user: "Grok Build review started in the background. Check `/grok-build:runs` for progress. Stop with `/grok-build:stop`."
+- After launching the command, tell the user: "Grok Local review started in the background. Check `/grok-local:runs` for progress. Stop with `/grok-local:stop`."

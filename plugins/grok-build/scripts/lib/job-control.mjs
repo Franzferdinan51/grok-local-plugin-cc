@@ -161,7 +161,7 @@ export function getSessionRuntimeStatus() {
   return {
     mode: "plugin-owned",
     label: "plugin-owned runs",
-    detail: "Runs are tracked by the Grok Build ↔ Claude Code bridge (PID + log files). There is no shared app-server broker.",
+    detail: "Runs are tracked by the Grok Local ↔ Claude Code bridge (PID + log files). There is no shared app-server broker.",
     endpoint: null
   };
 }
@@ -215,7 +215,7 @@ function matchJobReference(jobs, reference, predicate = () => true) {
     throw new Error(`Run reference "${reference}" is ambiguous. Use a longer run id.`);
   }
 
-  throw new Error(`No run found for "${reference}". Run /grok-build:runs to list known runs.`);
+  throw new Error(`No run found for "${reference}". Run /grok-local:runs to list known runs.`);
 }
 
 export function buildStatusSnapshot(cwd, options = {}) {
@@ -251,7 +251,7 @@ export function buildSingleJobSnapshot(cwd, reference, options = {}) {
   const jobs = sortJobsNewestFirst(listJobs(workspaceRoot));
   const selected = matchJobReference(jobs, reference);
   if (!selected) {
-    throw new Error(`No run found for "${reference}". Run /grok-build:runs to inspect known runs.`);
+    throw new Error(`No run found for "${reference}". Run /grok-local:runs to inspect known runs.`);
   }
 
   return {
@@ -275,14 +275,14 @@ export function resolveResultJob(cwd, reference) {
 
   const active = matchJobReference(jobs, reference, (job) => job.status === "queued" || job.status === "running");
   if (active) {
-    throw new Error(`Run ${active.id} is still ${active.status}. Check /grok-build:runs and try again once it finishes.`);
+    throw new Error(`Run ${active.id} is still ${active.status}. Check /grok-local:runs and try again once it finishes.`);
   }
 
   if (reference) {
-    throw new Error(`No finished run found for "${reference}". Run /grok-build:runs to inspect active runs.`);
+    throw new Error(`No finished run found for "${reference}". Run /grok-local:runs to inspect active runs.`);
   }
 
-  throw new Error("No finished Grok Build runs found for this repository yet.");
+  throw new Error("No finished Grok Local runs found for this repository yet.");
 }
 
 export function resolveCancelableJob(cwd, reference, options = {}) {
@@ -304,12 +304,12 @@ export function resolveCancelableJob(cwd, reference, options = {}) {
     return { workspaceRoot, job: sessionScopedActiveJobs[0] };
   }
   if (sessionScopedActiveJobs.length > 1) {
-    throw new Error("Multiple Grok Build runs are active. Pass a run id to /grok-build:stop.");
+    throw new Error("Multiple Grok Local runs are active. Pass a run id to /grok-local:stop.");
   }
 
   if (getCurrentSessionId(options)) {
-    throw new Error("No active Grok Build runs to stop for this session.");
+    throw new Error("No active Grok Local runs to stop for this session.");
   }
 
-  throw new Error("No active Grok Build runs to stop.");
+  throw new Error("No active Grok Local runs to stop.");
 }

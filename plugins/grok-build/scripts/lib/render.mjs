@@ -111,9 +111,9 @@ function appendActiveJobsTable(lines, jobs) {
   lines.push("| Run | Kind | Status | Phase | Elapsed | Grok Session ID | Summary | Actions |");
   lines.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const job of jobs) {
-    const actions = [`/grok-build:runs ${job.id}`];
+    const actions = [`/grok-local:runs ${job.id}`];
     if (job.status === "queued" || job.status === "running") {
-      actions.push(`/grok-build:stop ${job.id}`);
+      actions.push(`/grok-local:stop ${job.id}`);
     }
     lines.push(
       `| ${escapeMarkdownCell(job.id)} | ${escapeMarkdownCell(job.kindLabel)} | ${escapeMarkdownCell(job.status)} | ${escapeMarkdownCell(job.phase ?? "")} | ${escapeMarkdownCell(job.elapsed ?? "")} | ${escapeMarkdownCell(job.threadId ?? "")} | ${escapeMarkdownCell(job.summary ?? "")} | ${actions.map((action) => `\`${action}\``).join("<br>")} |`
@@ -146,14 +146,14 @@ function pushJobDetails(lines, job, options = {}) {
     lines.push(`  Log: ${job.logFile}`);
   }
   if ((job.status === "queued" || job.status === "running") && options.showCancelHint) {
-    lines.push(`  Stop: /grok-build:stop ${job.id}`);
+    lines.push(`  Stop: /grok-local:stop ${job.id}`);
   }
   if (job.status !== "queued" && job.status !== "running" && options.showResultHint) {
-    lines.push(`  Show: /grok-build:show ${job.id}`);
+    lines.push(`  Show: /grok-local:show ${job.id}`);
   }
   if (job.status !== "queued" && job.status !== "running" && job.jobClass === "task" && job.write && options.showReviewHint) {
-    lines.push("  Review changes: /grok-build:review --wait");
-    lines.push("  Stricter pass: /grok-build:critique --wait");
+    lines.push("  Review changes: /grok-local:review --wait");
+    lines.push("  Stricter pass: /grok-local:critique --wait");
   }
   if (job.progressPreview?.length) {
     lines.push("  Progress:");
@@ -176,7 +176,7 @@ function appendReasoningSection(lines, reasoningSummary) {
 
 export function renderSetupReport(report) {
   const lines = [
-    "# Grok Build Check",
+    "# Grok Local Check",
     "",
     `Status: ${report.ready ? "ready" : "needs attention"}`,
     "",
@@ -209,7 +209,7 @@ export function renderSetupReport(report) {
 export function renderReviewResult(parsedResult, meta) {
   if (!parsedResult.parsed) {
     const lines = [
-      `# Grok Build ${meta.reviewLabel}`,
+      `# Grok Local ${meta.reviewLabel}`,
       "",
       "Grok did not return valid structured JSON.",
       "",
@@ -228,7 +228,7 @@ export function renderReviewResult(parsedResult, meta) {
   const validationError = validateReviewResultShape(parsedResult.parsed);
   if (validationError) {
     const lines = [
-      `# Grok Build ${meta.reviewLabel}`,
+      `# Grok Local ${meta.reviewLabel}`,
       "",
       `Target: ${meta.targetLabel}`,
       "Grok returned JSON with an unexpected review shape.",
@@ -248,7 +248,7 @@ export function renderReviewResult(parsedResult, meta) {
   const data = normalizeReviewResultData(parsedResult.parsed);
   const findings = [...data.findings].sort((left, right) => severityRank(left.severity) - severityRank(right.severity));
   const lines = [
-    `# Grok Build ${meta.reviewLabel}`,
+    `# Grok Local ${meta.reviewLabel}`,
     "",
     `Target: ${meta.targetLabel}`,
     `Verdict: ${data.verdict}`,
@@ -287,7 +287,7 @@ export function renderNativeReviewResult(result, meta) {
   const stdout = String(result.stdout ?? "").trim();
   const stderr = String(result.stderr ?? "").trim();
   const lines = [
-    `# Grok Build ${meta.reviewLabel}`,
+    `# Grok Local ${meta.reviewLabel}`,
     "",
     `Target: ${meta.targetLabel}`,
     ""
@@ -322,7 +322,7 @@ export function renderTaskResult(parsedResult, meta) {
 
 export function renderStatusReport(report) {
   const lines = [
-    "# Grok Build Runs",
+    "# Grok Local Runs",
     "",
     `Session runtime: ${report.sessionRuntime.label}`,
     ""
@@ -367,7 +367,7 @@ export function renderStatusReport(report) {
 }
 
 export function renderJobStatusReport(job) {
-  const lines = ["# Grok Build Run Status", ""];
+  const lines = ["# Grok Local Run Status", ""];
   pushJobDetails(lines, job, {
     showElapsed: job.status === "queued" || job.status === "running",
     showDuration: job.status !== "queued" && job.status !== "running",
@@ -411,7 +411,7 @@ export function renderStoredJobResult(job, storedJob) {
   }
 
   const lines = [
-    `# ${job.title ?? "Grok Build Result"}`,
+    `# ${job.title ?? "Grok Local Result"}`,
     "",
     `Run: ${job.id}`,
     `Status: ${job.status}`
@@ -440,7 +440,7 @@ export function renderStoredJobResult(job, storedJob) {
 export function renderCancelReport(job) {
   const delivered = job.cancelKill?.delivered ?? job.killDelivered;
   const lines = [
-    "# Grok Build Stop",
+    "# Grok Local Stop",
     "",
     delivered === false
       ? `Stop requested for ${job.id}, but process kill was not confirmed.`
@@ -457,7 +457,7 @@ export function renderCancelReport(job) {
   if (delivered === false) {
     lines.push("- Kill delivered: false (process may still be running).");
   }
-  lines.push("- Check `/grok-build:runs` for the updated queue.");
+  lines.push("- Check `/grok-local:runs` for the updated queue.");
 
   return `${lines.join("\n").trimEnd()}\n`;
 }

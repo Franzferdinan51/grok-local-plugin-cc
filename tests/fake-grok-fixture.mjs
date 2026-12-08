@@ -5,13 +5,13 @@ import process from "node:process";
 import { writeExecutable } from "./helpers.mjs";
 
 /**
- * Install a fake `grok` binary that responds to version/models/-p/import for hermetic tests.
+ * Install a fake `grok-local` binary that responds to version/models/-p/import for hermetic tests.
  * @param {string} binDir directory that will be prepended to PATH
  * @param {"default"|"not-logged-in"|"fail-print"|"import-ok"} scenario
  */
 export function installFakeGrok(binDir, scenario = "default") {
   fs.mkdirSync(binDir, { recursive: true });
-  const scriptPath = path.join(binDir, "grok");
+  const scriptPath = path.join(binDir, "grok-local");
 
   const source = `#!/usr/bin/env node
 import fs from "node:fs";
@@ -42,17 +42,17 @@ if (argv[0] === "version" || argv[0] === "--version" || argv[0] === "-V") {
   if (hasFlag("--json")) {
     process.stdout.write(JSON.stringify({ currentVersion: "0.2.83-fake", channel: "test" }) + "\\n");
   } else {
-    process.stdout.write("grok 0.2.83-fake\\n");
+    process.stdout.write("grok-local 0.2.83-fake\\n");
   }
   process.exit(0);
 }
 
 if (argv[0] === "models") {
   if (scenario === "not-logged-in") {
-    process.stderr.write("Not logged in. Run grok interactively to authenticate.\\n");
+    process.stderr.write("Failed to reach LM Studio. Is it running?\\n");
     process.exit(1);
   }
-  process.stdout.write("You are logged in with grok.com.\\n\\nDefault model: fake-model\\n\\nAvailable models:\\n  - fake-model\\n");
+  process.stdout.write("Default model: fake-model\\n\\nAvailable models (LM Studio):\\n  - fake-model\\n");
   process.exit(0);
 }
 
@@ -80,7 +80,7 @@ const printIndex = argv.indexOf("-p");
 const isPrint = printIndex !== -1 || hasFlag("--print");
 if (isPrint || hasFlag("-r") || hasFlag("--resume") || hasFlag("-c") || hasFlag("--continue")) {
   if (scenario === "fail-print") {
-    process.stderr.write("fake grok failed the print run\\n");
+    process.stderr.write("fake grok-local failed the print run\\n");
     process.exit(2);
   }
 
@@ -105,7 +105,7 @@ if (isPrint || hasFlag("-r") || hasFlag("--resume") || hasFlag("-c") || hasFlag(
   process.exit(0);
 }
 
-process.stderr.write("fake grok: unknown invocation: " + argv.join(" ") + "\\n");
+process.stderr.write("fake grok-local: unknown invocation: " + argv.join(" ") + "\\n");
 process.exit(1);
 `;
 

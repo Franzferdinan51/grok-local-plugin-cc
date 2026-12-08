@@ -4,9 +4,9 @@ description: Internal helper contract for calling the grok-bridge runtime from C
 user-invocable: false
 ---
 
-# Grok Build Delegate Runtime
+# Grok Local Delegate Runtime
 
-Use this skill only inside the `grok-build:grok-delegate` subagent.
+Use this skill only inside the `grok-local:grok-delegate` subagent.
 
 Primary helper:
 - `node "${CLAUDE_PLUGIN_ROOT}/scripts/grok-bridge.mjs" run "<raw arguments>"`
@@ -14,7 +14,7 @@ Primary helper:
 Execution rules:
 - The delegate subagent is a forwarder, not an orchestrator. Its only job is to invoke `run` once and return that stdout unchanged.
 - Prefer the helper over hand-rolled `git`, direct Grok CLI strings, or any other Bash activity.
-- Do not call `check`, `review`, `critique`, `runs`, `show`, or `stop` from `grok-build:grok-delegate`.
+- Do not call `check`, `review`, `critique`, `runs`, `show`, or `stop` from `grok-local:grok-delegate`.
 - Use `run` for every delegate request, including diagnosis, planning, research, and explicit fix requests.
 - Leave `--effort` unset unless the user explicitly requests a specific effort.
 - Leave model unset by default. Add `--model` only when the user explicitly asks for one.
@@ -33,7 +33,7 @@ Command selection:
 - `run --resume-last`: internal helper for "keep going", "resume", "apply the top fix", or "dig deeper" after a previous delegate run.
 
 Safety rules:
-- Default to write-capable Grok work in `grok-build:grok-delegate` unless the user explicitly asks for read-only behavior.
+- Default to write-capable Grok work in `grok-local:grok-delegate` unless the user explicitly asks for read-only behavior.
 - Preserve the user's task text as-is apart from stripping routing flags.
 - Do not inspect the repository, read files, grep, monitor progress, poll status, fetch results, stop runs, summarize output, or do any follow-up work of your own.
 - Return the stdout of the `run` command exactly as-is.

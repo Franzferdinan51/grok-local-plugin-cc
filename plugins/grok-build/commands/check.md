@@ -1,5 +1,5 @@
 ---
-description: Check whether the local Grok Build CLI is ready for the Claude Code bridge
+description: Check whether the local Grok Local CLI is ready for the Claude Code bridge
 argument-hint: ''
 allowed-tools: Bash(node:*), AskUserQuestion
 ---
@@ -11,8 +11,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/grok-bridge.mjs" check --json $ARGUMENTS
 ```
 
 If the result says Grok is unavailable:
-- Do not invent an install path. Tell the user to install the Grok Build CLI and ensure `grok` is on PATH (or set `GROK_BINARY`).
-- Then rerun `/grok-build:check` after they install it.
+- Do not invent an install path. Tell the user to install the Grok Local CLI and ensure `grok` is on PATH (or set `GROK_BINARY`).
+- Then rerun `/grok-local:check` after they install it.
 
 If Grok is already installed:
 - Do not ask about installation.

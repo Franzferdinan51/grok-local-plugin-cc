@@ -1,5 +1,5 @@
 ---
-description: Stop an active background Grok Build run in this repository
+description: Stop an active background Grok Local run in this repository
 argument-hint: '[run-id]'
 disable-model-invocation: true
 allowed-tools: Bash(node:*)

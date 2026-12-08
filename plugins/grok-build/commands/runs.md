@@ -1,5 +1,5 @@
 ---
-description: Show active and recent Grok Build runs for this repository
+description: Show active and recent Grok Local runs for this repository
 argument-hint: '[run-id] [--wait] [--timeout-ms <ms>] [--all]'
 disable-model-invocation: true
 allowed-tools: Bash(node:*)

@@ -1,19 +1,19 @@
 {
-  "name": "xai-grok-build",
+  "name": "grok-local",
   "owner": {
-    "name": "xAI"
+    "name": "Franzferdinan51"
   },
   "metadata": {
-    "description": "Grok Build ↔ Claude Code bridge plugins for review, critique, and delegation.",
-    "version": "0.2.1"
+    "description": "Grok Local ↔ Claude Code bridge plugins for review, critique, and delegation.",
+    "version": "0.3.0"
   },
   "plugins": [
     {
-      "name": "grok-build",
-      "description": "Grok Build ↔ Claude Code bridge for review, critique, and delegation.",
-      "version": "0.2.1",
+      "name": "grok-local",
+      "description": "Grok Local ↔ Claude Code bridge for review, critique, and delegation.",
+      "version": "0.3.0",
       "author": {
-        "name": "xAI"
+        "name": "xAI (original); Franzferdinan51 (fork)"
       },
       "source": "./plugins/grok-build"
     }

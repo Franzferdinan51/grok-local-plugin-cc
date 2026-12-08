@@ -10,7 +10,7 @@ import { binaryAvailable, runCommand } from "./process.mjs";
 export const DEFAULT_CONTINUE_PROMPT =
   "Continue from the current thread state. Pick the next highest-value step and follow through until the task is resolved.";
 
-const DEFAULT_BINARY = "grok";
+const DEFAULT_BINARY = "grok-local";
 const BINARY_ENV = "GROK_BINARY";
 
 export function resolveGrokBinary(env = process.env) {
@@ -81,7 +81,7 @@ export function runModelsProbe(cwd, options = {}) {
     return buildAuthStatus({
       available: false,
       loggedIn: false,
-      detail: "grok binary not found",
+      detail: "grok-local binary not found",
       source: "availability"
     });
   }
@@ -100,21 +100,21 @@ export function runModelsProbe(cwd, options = {}) {
     return buildAuthStatus({
       available: true,
       loggedIn: false,
-      detail: detail || "grok models failed; not logged in or not ready",
+      detail: detail || "grok-local models failed; LM Studio unreachable or no model ready",
       source: "models-probe"
     });
   }
 
   const stdout = (result.stdout || "").trim();
-  const loggedInHint = /logged in|available models|default model/i.test(stdout);
+  const loggedInHint = /logged in|available models|default model|lm studio|loaded/i.test(stdout);
   return buildAuthStatus({
     available: true,
     loggedIn: true,
     detail: loggedInHint
-      ? firstLine(stdout) || "grok models succeeded"
-      : firstLine(stdout) || "grok models succeeded (treated as logged in)",
+      ? firstLine(stdout) || "grok-local models succeeded"
+      : firstLine(stdout) || "grok-local models succeeded (treated as ready)",
     source: "models-probe",
-    authMethod: "grok-cli",
+    authMethod: "grok-local",
     verified: true
   });
 }
@@ -184,7 +184,7 @@ function buildHeadlessArgs(prompt, options = {}) {
     args.push("--model", options.model);
   }
   if (options.effort) {
-    args.push("--effort", options.effort);
+    args.push("--reasoning-effort", options.effort);
   }
   if (options.outputFormat) {
     args.push("--output-format", options.outputFormat);
@@ -230,7 +230,7 @@ export function runHeadlessAgent(cwd, options = {}) {
     });
 
     const agentPid = child.pid ?? null;
-    emitProgress(options.onProgress, `Running grok (${binary}).`, "starting", {
+    emitProgress(options.onProgress, `Running grok-local (${binary}).`, "starting", {
       threadId: sessionId,
       agentPid,
       pid: agentPid
@@ -256,7 +256,7 @@ export function runHeadlessAgent(cwd, options = {}) {
       const status = code ?? (signal ? 1 : 0);
       emitProgress(
         options.onProgress,
-        status === 0 ? "Grok finished." : `Grok exited with status ${status}.`,
+        status === 0 ? "Grok Local finished." : `Grok Local exited with status ${status}.`,
         status === 0 ? "finalizing" : "failed",
         { threadId: sessionId, agentPid }
       );

@@ -1,11 +1,11 @@
 ---
-description: Run a Grok Build critique that challenges the implementation approach and design choices
+description: Run a Grok Local critique that challenges the implementation approach and design choices
 argument-hint: '[--wait|--background] [--base <ref>] [--scope auto|working-tree|branch] [--model <model>] [--effort <low|medium|high>] [focus ...]'
 disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Bash(node:*), Bash(git:*), AskUserQuestion
 ---
 
-Run a Grok Build critique through the plugin bridge.
+Run a Grok Local critique through the plugin bridge.
 Position it as a challenge pass that questions the chosen implementation, design choices, tradeoffs, and assumptions.
 It is not just a stricter pass over implementation defects.
 
@@ -41,8 +41,8 @@ Argument handling:
 - `--model` and `--effort` are runtime-selection flags. Preserve them for the bridge call; do not treat them as focus text.
 - Leave `--model` and `--effort` unset unless the user explicitly asks for them. Accepted effort values: `low`, `medium`, `high`.
 - The bridge script parses `--wait` and `--background`. Bridge `--background` owns the long-running process group (detached `run-worker` + grok agent). Claude Code's `Bash(..., run_in_background: true)` is only for the short enqueue call, not the long critique process.
-- `/grok-build:critique` uses the same review target selection as `/grok-build:review`.
-- Unlike `/grok-build:review`, `/grok-build:critique` can still take extra focus text after the flags.
+- `/grok-local:critique` uses the same review target selection as `/grok-local:review`.
+- Unlike `/grok-local:review`, `/grok-local:critique` can still take extra focus text after the flags.
 
 Foreground flow:
 - Run:
@@ -59,9 +59,9 @@ Background flow:
 ```typescript
 Bash({
   command: `node "${CLAUDE_PLUGIN_ROOT}/scripts/grok-bridge.mjs" critique --background "$ARGUMENTS"`,
-  description: "Grok Build critique",
+  description: "Grok Local critique",
   run_in_background: true
 })
 ```
 - Do not call `BashOutput` or wait for completion in this turn.
-- After launching the command, tell the user: "Grok Build critique started in the background. Check `/grok-build:runs` for progress. Stop with `/grok-build:stop`."
+- After launching the command, tell the user: "Grok Local critique started in the background. Check `/grok-local:runs` for progress. Stop with `/grok-local:stop`."

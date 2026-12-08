@@ -22,11 +22,11 @@ function makeVersionFixture() {
   const root = makeTempDir();
 
   writeJson(path.join(root, "package.json"), {
-    name: "@xai/grok-build-plugin-cc",
+    name: "grok-local-plugin-cc",
     version: "0.1.0"
   });
   writeJson(path.join(root, "plugins", "grok-build", ".claude-plugin", "plugin.json"), {
-    name: "grok-build",
+    name: "grok-local",
     version: "0.1.0"
   });
   writeJson(path.join(root, ".claude-plugin", "marketplace.json"), {
@@ -35,7 +35,7 @@ function makeVersionFixture() {
     },
     plugins: [
       {
-        name: "grok-build",
+        name: "grok-local",
         version: "0.1.0"
       }
     ]
@@ -61,7 +61,7 @@ test("bump-version updates every release manifest", () => {
 test("bump-version check mode reports stale metadata", () => {
   const root = makeVersionFixture();
   writeJson(path.join(root, "package.json"), {
-    name: "@xai/grok-build-plugin-cc",
+    name: "grok-local-plugin-cc",
     version: "0.2.0"
   });
 
@@ -74,7 +74,7 @@ test("bump-version check mode reports stale metadata", () => {
   assert.match(result.stderr, /\.claude-plugin\/marketplace\.json metadata\.version/);
 });
 
-test("repo manifests are in sync at 0.2.1", () => {
-  const result = run("node", [SCRIPT, "--check", "0.2.1"], { cwd: ROOT });
+test("repo manifests are in sync at 0.3.0", () => {
+  const result = run("node", [SCRIPT, "--check", "0.3.0"], { cwd: ROOT });
   assert.equal(result.status, 0, result.stderr);
 });

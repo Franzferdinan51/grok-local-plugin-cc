@@ -17,7 +17,7 @@ import { runCommand } from "../plugins/grok-build/scripts/lib/process.mjs";
 
 test("resolveGrokBinary prefers GROK_BINARY override", () => {
   assert.equal(resolveGrokBinary({ GROK_BINARY: "/custom/grok" }), "/custom/grok");
-  assert.equal(resolveGrokBinary({}), "grok");
+  assert.equal(resolveGrokBinary({}), "grok-local");
 });
 
 test("getGrokAvailability reports available with fake grok on PATH", () => {
@@ -136,18 +136,16 @@ test("buildReviewPrompt includes target and focus", () => {
   assert.match(prompt, /Git Status/);
 });
 
-test("live grok --help advertises headless flags when grok is on PATH", () => {
-  const help = runCommand("grok", ["--help"], { cwd: process.cwd() });
+test("live grok-local --help advertises headless flags when grok-local is on PATH", () => {
+  const help = runCommand("grok-local", ["--help"], { cwd: process.cwd() });
   if (help.error?.code === "ENOENT" || help.status !== 0) {
-    // Optional smoke only when a real grok binary is available.
+    // Optional smoke only when a real grok-local binary is available.
     return;
   }
   const text = `${help.stdout}\n${help.stderr}`;
   for (const flag of [
     "-p",
-    "--single",
     "-r",
-    "--resume",
     "--session-id",
     "--always-approve",
     "--agent",
@@ -155,7 +153,9 @@ test("live grok --help advertises headless flags when grok is on PATH", () => {
     "--sandbox",
     "--output-format",
     "--json-schema",
-    "--effort"
+    "--reasoning-effort",
+    "--cwd",
+    "--model"
   ]) {
     assert.match(text, new RegExp(flag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }

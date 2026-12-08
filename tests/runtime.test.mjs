@@ -183,8 +183,8 @@ test("review forwards --model and --effort to grok", () => {
   const argv = lastFakeGrokArgv(fakeGrokLog);
   assert.ok(argv.includes("--model"));
   assert.equal(argv[argv.indexOf("--model") + 1], "grok-build");
-  assert.ok(argv.includes("--effort"));
-  assert.equal(argv[argv.indexOf("--effort") + 1], "high");
+  assert.ok(argv.includes("--reasoning-effort"));
+  assert.equal(argv[argv.indexOf("--reasoning-effort") + 1], "high");
 });
 
 test("critique forwards --model and --effort to grok", () => {
@@ -203,8 +203,8 @@ test("critique forwards --model and --effort to grok", () => {
   const argv = lastFakeGrokArgv(fakeGrokLog);
   assert.ok(argv.includes("--model"));
   assert.equal(argv[argv.indexOf("--model") + 1], "grok-build");
-  assert.ok(argv.includes("--effort"));
-  assert.equal(argv[argv.indexOf("--effort") + 1], "medium");
+  assert.ok(argv.includes("--reasoning-effort"));
+  assert.equal(argv[argv.indexOf("--reasoning-effort") + 1], "medium");
 });
 
 test("review rejects unsupported --effort values", () => {

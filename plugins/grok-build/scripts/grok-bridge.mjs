@@ -183,7 +183,7 @@ async function buildCheckReport(cwd, actionsTaken = []) {
 
   const nextSteps = [];
   if (!grokStatus.available) {
-    nextSteps.push("Install the Grok Build CLI and ensure `grok` is on PATH (or set GROK_BINARY).");
+    nextSteps.push("Install the Grok Local CLI and ensure `grok` is on PATH (or set GROK_BINARY).");
   }
   if (grokStatus.available && !authStatus.loggedIn) {
     nextSteps.push("Authenticate the Grok CLI (for example by running `grok` interactively and completing login).");
@@ -227,7 +227,7 @@ function ensureGrokAvailable(cwd) {
   const availability = getGrokAvailability(cwd);
   if (!availability.available) {
     throw new Error(
-      "Grok CLI is not installed or not on PATH. Install it, set GROK_BINARY if needed, then rerun `/grok-build:check`."
+      "Grok Local CLI is not installed or not on PATH. Install grok-local, set GROK_BINARY if needed, then rerun `/grok-local:check`."
     );
   }
 }
@@ -284,7 +284,7 @@ async function resolveLatestTrackedTaskThread(cwd, options = {}) {
   const visibleJobs = filterJobsForCurrentClaudeSession(jobs);
   const activeTask = visibleJobs.find((job) => job.jobClass === "task" && (job.status === "queued" || job.status === "running"));
   if (activeTask) {
-    throw new Error(`Delegate run ${activeTask.id} is still running. Use /grok-build:runs before continuing it.`);
+    throw new Error(`Delegate run ${activeTask.id} is still running. Use /grok-local:runs before continuing it.`);
   }
 
   const trackedTask = findLatestResumableTaskJob(visibleJobs);
@@ -377,7 +377,7 @@ async function executeReviewRun(request) {
         parsed.parsed?.summary ??
         parsed.parseError ??
         firstMeaningfulLine(result.finalMessage, `${reviewName} finished.`),
-      jobTitle: `Grok Build ${reviewName}`,
+      jobTitle: `Grok Local ${reviewName}`,
       jobClass: "review",
       targetLabel: context.target.label
     };
@@ -409,7 +409,7 @@ async function executeReviewRun(request) {
     payload,
     rendered,
     summary: firstMeaningfulLine(result.finalMessage, `${reviewName} completed.`),
-    jobTitle: `Grok Build ${reviewName}`,
+    jobTitle: `Grok Local ${reviewName}`,
     jobClass: "review",
     targetLabel: target.label
   };
@@ -430,7 +430,7 @@ async function executeTaskRun(request) {
       excludeJobId: request.jobId
     });
     if (!latestThread) {
-      throw new Error("No previous Grok Build delegate session was found for this repository.");
+      throw new Error("No previous Grok Local delegate session was found for this repository.");
     }
     resumeSessionId = latestThread.id;
   }
@@ -492,13 +492,13 @@ async function executeTaskRun(request) {
 function buildReviewJobMetadata(reviewName, target) {
   return {
     kind: reviewName === "Critique" ? "critique" : "review",
-    title: reviewName === "Review" ? "Grok Build Review" : `Grok Build ${reviewName}`,
+    title: reviewName === "Review" ? "Grok Local Review" : `Grok Local ${reviewName}`,
     summary: `${reviewName} ${target.label}`
   };
 }
 
 function buildTaskRunMetadata({ prompt, resumeLast = false }) {
-  const title = resumeLast ? "Grok Build Resume" : "Grok Build Delegate";
+  const title = resumeLast ? "Grok Local Resume" : "Grok Local Delegate";
   const fallbackSummary = resumeLast ? DEFAULT_CONTINUE_PROMPT : "Delegate";
   return {
     title,
@@ -507,7 +507,7 @@ function buildTaskRunMetadata({ prompt, resumeLast = false }) {
 }
 
 function renderQueuedTaskLaunch(payload) {
-  return `${payload.title} started in the background as ${payload.jobId}. Check /grok-build:runs ${payload.jobId} for progress.\n`;
+  return `${payload.title} started in the background as ${payload.jobId}. Check /grok-local:runs ${payload.jobId} for progress.\n`;
 }
 
 function createBridgeJob({ prefix, kind, title, workspaceRoot, jobClass, summary, write = false }) {

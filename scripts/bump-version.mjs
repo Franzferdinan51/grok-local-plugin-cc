@@ -42,7 +42,7 @@ const TARGETS = [
         }
       },
       {
-        label: "plugins[grok-build].version",
+        label: "plugins[grok-local].version",
         get: (json) => findMarketplacePlugin(json).version,
         set: (json, version) => {
           findMarketplacePlugin(json).version = version;
@@ -112,8 +112,8 @@ function requireObject(value, label) {
 }
 
 function findMarketplacePlugin(json) {
-  const plugin = json.plugins?.find((entry) => entry?.name === "grok-build");
-  requireObject(plugin, ".claude-plugin/marketplace.json plugins[grok-build]");
+  const plugin = json.plugins?.find((entry) => entry?.name === "grok-local");
+  requireObject(plugin, ".claude-plugin/marketplace.json plugins[grok-local]");
   return plugin;
 }
 
