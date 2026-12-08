@@ -9,6 +9,7 @@ import {
   getGrokAuthStatus,
   getGrokAvailability,
   parseStructuredOutput,
+  resolveEffortFlag,
   resolveGrokBinary,
   runHeadlessAgent,
   runImport
@@ -18,6 +19,14 @@ import { runCommand } from "../plugins/grok-build/scripts/lib/process.mjs";
 test("resolveGrokBinary prefers GROK_BINARY override", () => {
   assert.equal(resolveGrokBinary({ GROK_BINARY: "/custom/grok" }), "/custom/grok");
   assert.equal(resolveGrokBinary({}), "grok-local");
+});
+
+test("resolveEffortFlag follows the binary flavor", () => {
+  assert.equal(resolveEffortFlag("grok-local", {}), "--reasoning-effort");
+  assert.equal(resolveEffortFlag("/usr/local/bin/grok-local", {}), "--reasoning-effort");
+  assert.equal(resolveEffortFlag("grok", {}), "--effort");
+  assert.equal(resolveEffortFlag("/opt/bin/grok", {}), "--effort");
+  assert.equal(resolveEffortFlag("grok-local", { GROK_EFFORT_FLAG: "--effort" }), "--effort");
 });
 
 test("getGrokAvailability reports available with fake grok on PATH", () => {

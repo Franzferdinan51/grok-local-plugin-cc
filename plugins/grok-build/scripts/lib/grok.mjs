@@ -21,6 +21,20 @@ export function resolveGrokBinary(env = process.env) {
   return DEFAULT_BINARY;
 }
 
+/**
+ * The effort flag is spelled differently per binary: upstream grok
+ * takes --effort, the grok-local fork takes --reasoning-effort. Pick
+ * from the binary name; GROK_EFFORT_FLAG overrides for renamed builds.
+ */
+export function resolveEffortFlag(binary, env = process.env) {
+  const override = env?.GROK_EFFORT_FLAG;
+  if (override && String(override).trim()) {
+    return String(override).trim();
+  }
+  const base = path.basename(String(binary ?? ""));
+  return base.includes("grok-local") ? "--reasoning-effort" : "--effort";
+}
+
 export function runGrok(args = [], options = {}) {
   const binary = options.binary ?? resolveGrokBinary(options.env ?? process.env);
   return runCommand(binary, args, {
@@ -184,7 +198,7 @@ function buildHeadlessArgs(prompt, options = {}) {
     args.push("--model", options.model);
   }
   if (options.effort) {
-    args.push("--reasoning-effort", options.effort);
+    args.push(options.effortFlag ?? "--effort", options.effort);
   }
   if (options.outputFormat) {
     args.push("--output-format", options.outputFormat);
@@ -214,6 +228,7 @@ export function runHeadlessAgent(cwd, options = {}) {
   const args = buildHeadlessArgs(prompt, {
     ...options,
     cwd: options.cwd ?? cwd,
+    effortFlag: resolveEffortFlag(binary, options.env ?? process.env),
     sessionId: options.resumeSessionId || options.continueLast ? undefined : sessionId
   });
 
