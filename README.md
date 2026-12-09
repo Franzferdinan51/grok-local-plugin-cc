@@ -153,6 +153,24 @@ Stop an active run by terminating tracked process trees:
 
 Kills every distinct pid among `agentPid` (detached grok child) and `bridgePid` / legacy `companionPid` / legacy `pid` (bridge or run-worker). Terminal status is claimed under a locked CAS so a finishing worker cannot overwrite `cancelled` with `completed`.
 
+## Other harnesses
+
+Claude Code is one door. The same bridge works in the other mainline
+harnesses, by the route each one speaks:
+
+- **ACP clients (Zed, JetBrains, …)** — grok-local serves ACP natively
+  (`grok-local agent stdio`). Ready-made configs: [`acp/`](acp/).
+- **Codex, Hermes, OpenCode** — MCP clients; each takes the bridge MCP
+  server (`plugins/grok-build/scripts/mcp-server.mjs`) in its own config
+  shape. Snippets and notes: [`harnesses/`](harnesses/).
+- **Gemini CLI** — not a client at all; it takes a Gemini extension that
+  bundles the MCP server. See [`harnesses/gemini/`](harnesses/gemini/).
+- **Agent Plugins 1.0 hosts** — a portable package (plugin.json + mcp.json
+  + a skill) lives in [`agent-plugin/`](agent-plugin/).
+- **Official Grok Build** reads this plugin's Claude format as-is, and the
+  bridge can target upstream `grok` instead (`GROK_BINARY=grok`). Details
+  in [`harnesses/README.md`](harnesses/README.md).
+
 ## Environment
 
 | Variable | Purpose |

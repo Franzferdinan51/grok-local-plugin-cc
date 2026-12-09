@@ -1,0 +1,1 @@
+{"description":"Delegate reviews, critiques, and tasks to the local grok-local CLI (local models via LM Studio, offline-first).","mcpServers":{"grok-local":{"args":["/REPLACE/WITH/PATH/TO/grok-local-plugin-cc/plugins/grok-build/scripts/mcp-server.mjs"],"command":"node"}},"name":"grok-local","version":"0.3.0"}

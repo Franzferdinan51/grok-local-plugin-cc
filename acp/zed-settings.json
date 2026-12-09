@@ -1,0 +1,1 @@
+{"agent_servers":{"grok-local":{"args":["agent","stdio"],"command":"/REPLACE/WITH/PATH/TO/grok-local","env":{},"type":"custom"}}}

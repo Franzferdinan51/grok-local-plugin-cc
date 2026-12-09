@@ -1,0 +1,7 @@
+# Codex — grok-local bridge MCP server.
+# Merge into ~/.codex/config.toml and replace the path with the absolute
+# path of this repo's plugins/grok-build/scripts/mcp-server.mjs.
+
+[mcp_servers.grok-local]
+command = "node"
+args = ["/REPLACE/WITH/PATH/TO/grok-local-plugin-cc/plugins/grok-build/scripts/mcp-server.mjs"]

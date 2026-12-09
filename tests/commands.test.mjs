@@ -115,7 +115,7 @@ test("plugin surfaces use /grok-local names and grok-local binary, not codex", (
   assert.match(readme, /### `\/grok-local:show`/);
   assert.match(readme, /### `\/grok-local:stop`/);
   assert.match(readme, /plugin install grok-local@grok-local/);
-  assert.doesNotMatch(readme, /\bcodex\b/i);
+  assert.doesNotMatch(readme, /codex-companion/i);
   assert.doesNotMatch(readme, /review-gate|enable-review-gate/i);
 });
 
