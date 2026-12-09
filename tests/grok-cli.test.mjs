@@ -9,7 +9,9 @@ import {
   getGrokAuthStatus,
   getGrokAvailability,
   parseStructuredOutput,
+  pickEffortFlagFromHelp,
   resolveEffortFlag,
+  resolveEffortFlagProbed,
   resolveGrokBinary,
   runHeadlessAgent,
   runImport
@@ -168,4 +170,36 @@ test("live grok-local --help advertises headless flags when grok-local is on PAT
   ]) {
     assert.match(text, new RegExp(flag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   }
+});
+
+test("pickEffortFlagFromHelp reads the binary's own help", () => {
+  assert.equal(pickEffortFlagFromHelp("--reasoning-effort <level>  thinking effort"), "--reasoning-effort");
+  assert.equal(pickEffortFlagFromHelp("--effort <level>  thinking effort"), "--effort");
+  assert.equal(pickEffortFlagFromHelp("--effort <level>\n--reasoning-effort <level>"), "--reasoning-effort");
+  assert.equal(pickEffortFlagFromHelp("--model <id>\n--verbose"), null);
+  assert.equal(pickEffortFlagFromHelp(""), null);
+});
+
+test("resolveEffortFlagProbed probes once, caches, and falls back", () => {
+  let calls = 0;
+  const fakeSpawn = () => {
+    calls += 1;
+    return { status: 0, stdout: "Usage: fake\n  --effort <level>  thinking effort\n", stderr: "", signal: null, error: null };
+  };
+  const opts = { spawnSyncImpl: fakeSpawn };
+  assert.equal(resolveEffortFlagProbed("/probe-test/fakebin", {}, opts), "--effort");
+  assert.equal(resolveEffortFlagProbed("/probe-test/fakebin", {}, opts), "--effort");
+  assert.equal(calls, 1, "second call must hit the cache");
+
+  const emptySpawn = () => ({ status: 1, stdout: "", stderr: "", signal: null, error: new Error("missing") });
+  assert.equal(
+    resolveEffortFlagProbed("/probe-test/grok-local", {}, { spawnSyncImpl: emptySpawn }),
+    "--reasoning-effort",
+    "empty help falls back to the name-based pick"
+  );
+  assert.equal(
+    resolveEffortFlagProbed("/probe-test/anything", { GROK_EFFORT_FLAG: "--effort" }, { spawnSyncImpl: fakeSpawn }),
+    "--effort",
+    "env override wins without probing"
+  );
 });

@@ -35,6 +35,60 @@ export function resolveEffortFlag(binary, env = process.env) {
   return base.includes("grok-local") ? "--reasoning-effort" : "--effort";
 }
 
+/**
+ * Pick the effort flag a binary actually advertises in its --help.
+ * Current upstream builds list --effort and --reasoning-effort as paired
+ * aliases; when both appear, --reasoning-effort wins (it is the spelling
+ * grok-local documents). Returns null when neither appears.
+ */
+export function pickEffortFlagFromHelp(helpText) {
+  const text = String(helpText ?? "");
+  if (text.includes("--reasoning-effort")) {
+    return "--reasoning-effort";
+  }
+  if (/(^|[\s,\[])--effort(?=[\s,=\]]|$)/m.test(text)) {
+    return "--effort";
+  }
+  return null;
+}
+
+const effortFlagProbeCache = new Map();
+
+/**
+ * Resolve the effort flag by asking the binary itself: probe `--help`
+ * once per binary per process and cache the answer. GROK_EFFORT_FLAG
+ * still overrides everything; a probe that finds nothing (binary
+ * missing, help unparseable) falls back to the name-based pick, so this
+ * never does worse than resolveEffortFlag.
+ */
+export function resolveEffortFlagProbed(binary, env = process.env, options = {}) {
+  const override = env?.GROK_EFFORT_FLAG;
+  if (override && String(override).trim()) {
+    return String(override).trim();
+  }
+  const key = String(binary ?? "");
+  if (effortFlagProbeCache.has(key)) {
+    return effortFlagProbeCache.get(key);
+  }
+  let flag = null;
+  try {
+    const result = runCommand(binary, ["--help"], {
+      cwd: options.cwd,
+      env,
+      maxBuffer: 1 << 20,
+      spawnSyncImpl: options.spawnSyncImpl
+    });
+    flag = pickEffortFlagFromHelp(`${result.stdout ?? ""}\n${result.stderr ?? ""}`);
+  } catch {
+    flag = null;
+  }
+  if (!flag) {
+    flag = resolveEffortFlag(binary, env);
+  }
+  effortFlagProbeCache.set(key, flag);
+  return flag;
+}
+
 export function runGrok(args = [], options = {}) {
   const binary = options.binary ?? resolveGrokBinary(options.env ?? process.env);
   return runCommand(binary, args, {
@@ -228,7 +282,7 @@ export function runHeadlessAgent(cwd, options = {}) {
   const args = buildHeadlessArgs(prompt, {
     ...options,
     cwd: options.cwd ?? cwd,
-    effortFlag: resolveEffortFlag(binary, options.env ?? process.env),
+    effortFlag: resolveEffortFlagProbed(binary, options.env ?? process.env, { cwd: options.cwd ?? cwd }),
     sessionId: options.resumeSessionId || options.continueLast ? undefined : sessionId
   });
 
